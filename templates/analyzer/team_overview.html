@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Team Overview | Vermeg Insights{% endblock %}
+
+{% block extra_css %}
+<style>
+    .team-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .team-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .team-member-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background-color: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: var(--primary);
+        margin-right: 1rem;
+    }
+    
+    .team-stats-card {
+        border-left: 4px solid var(--primary);
+        transition: transform 0.2s;
+    }
+    
+    .team-stats-card:hover {
+        transform: translateX(5px);
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        color: var(--text-light);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .section-divider {
+        width: 50px;
+        height: 4px;
+        background-color: var(--primary);
+        margin: 15px 0;
+    }
+    
+    .placeholder-chart {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6c757d;
+        font-style: italic;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold mb-0">Team Overview</h1>
+            <div class="section-divider"></div>
+            <p class="text-secondary">Monitor team performance and collaboration metrics</p>
+        </div>
+        <div>
+            <button class="btn btn-outline-secondary me-2">
+                <i class="fas fa-filter me-2"></i>Filter
+            </button>
+            <button class="btn btn-outline-secondary">
+                <i class="fas fa-download me-2"></i>Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Team Stats Summary -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card team-stats-card h-100">
+                <div class="card-body">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Team Members</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card team-stats-card h-100">
+                <div class="card-body">
+                    <div class="stat-value">87%</div>
+                    <div class="stat-label">Ticket Resolution Rate</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card team-stats-card h-100">
+                <div class="card-body">
+                    <div class="stat-value">3.2</div>
+                    <div class="stat-label">Avg. Response Time (days)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card team-stats-card h-100">
+                <div class="card-body">
+                    <div class="stat-value">92%</div>
+                    <div class="stat-label">Client Satisfaction</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Performance Charts -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Ticket Resolution Trends</h5>
+                </div>
+                <div class="card-body">
+                    <div class="placeholder-chart">
+                        <p class="mb-0">Chart will be implemented later</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Team Workload Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <div class="placeholder-chart">
+                        <p class="mb-0">Chart will be implemented later</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Members Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold mb-3">Team Members</h2>
+            <div class="section-divider mb-4"></div>
+        </div>
+        
+        <!-- Team Member Cards -->
+        <div class="col-md-4 mb-4">
+            <div class="card team-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="team-member-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">John Doe</h5>
+                            <p class="text-secondary mb-0">Senior Developer</p>
+                        </div>
+                    </div>
+                    <div class="row g-2 text-center">
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <div class="fw-bold">42</div>
+                                <small class="text-secondary">Tickets</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <div class="fw-bold">2.1d</div>
+                                <small class="text-secondary">Avg. Time</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card team-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="team-member-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Jane Smith</h5>
+                            <p class="text-secondary mb-0">Product Manager</p>
+                        </div>
+                    </div>
+                    <div class="row g-2 text-center">
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <div class="fw-bold">38</div>
+                                <small class="text-secondary">Tickets</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <div class="fw-bold">1.8d</div>
+                                <small class="text-secondary">Avg. Time</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card team-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="team-member-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Robert Johnson</h5>
+                            <p class="text-secondary mb-0">Support Specialist</p>
+                        </div>
+                    </div>
+                    <div class="row g-2 text-center">
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <div class="fw-bold">56</div>
+                                <small class="text-secondary">Tickets</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <div class="fw-bold">1.2d</div>
+                                <small class="text-secondary">Avg. Time</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Placeholder for Future Content -->
+    <div class="card mb-4">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-tools fa-3x text-secondary mb-3"></i>
+            <h4>More Content Coming Soon</h4>
+            <p class="text-secondary mb-0">This section will be developed in the future with additional team metrics and insights.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Placeholder for future JavaScript functionality
+        console.log('Team Overview page loaded');
+    });
+</script>
+{% endblock %}
