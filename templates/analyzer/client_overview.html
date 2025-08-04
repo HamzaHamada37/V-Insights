@@ -166,6 +166,139 @@
         right: 10px;
         z-index: 10;
     }
+
+    /* Recent Changes Section */
+    .recent-changes-section {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .recent-changes-header {
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.3s ease;
+    }
+
+    .recent-changes-header:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+        border-radius: 8px;
+        padding: 8px;
+        margin: -8px;
+    }
+
+    .chevron-icon {
+        transition: transform 0.3s ease;
+        font-size: 1.2rem;
+        margin-left: 10px;
+    }
+
+    .chevron-icon.collapsed {
+        transform: rotate(-90deg);
+    }
+
+    .recent-changes-content {
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+    .recent-changes-content.collapsed {
+        max-height: 0;
+        opacity: 0;
+        margin-top: 0;
+        padding-top: 0;
+    }
+
+    .recent-changes-content:not(.collapsed) {
+        max-height: 2000px;
+        opacity: 1;
+        margin-top: 15px;
+    }
+
+    .recent-changes-table {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .recent-changes-table th {
+        background-color: #495057;
+        color: white;
+        font-weight: 600;
+        text-align: center;
+        padding: 12px 8px;
+        border: none;
+        font-size: 0.9rem;
+    }
+
+    .recent-changes-table td {
+        text-align: center;
+        padding: 10px 8px;
+        border-bottom: 1px solid #f1f3f4;
+        vertical-align: middle;
+    }
+
+    .recent-changes-table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .client-name-cell {
+        text-align: left !important;
+        font-weight: 600;
+        color: #495057;
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .trend-indicator-cell {
+        font-size: 1.2rem;
+        min-width: 80px;
+    }
+
+    .trend-value {
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin-top: 2px;
+    }
+
+    .trend-extreme {
+        color: #dc3545;
+    }
+
+    .trend-negative {
+        color: #fd7e14;
+    }
+
+    .trend-positive {
+        color: #28a745;
+    }
+
+    .trend-minimal {
+        color: #6c757d;
+    }
+
+    @media (max-width: 768px) {
+        .recent-changes-table th,
+        .recent-changes-table td {
+            padding: 8px 4px;
+            font-size: 0.8rem;
+        }
+
+        .trend-indicator-cell {
+            font-size: 1rem;
+            min-width: 60px;
+        }
+
+        .client-name-cell {
+            max-width: 100px;
+        }
+    }
 </style>
 {% endblock %}
 
@@ -180,6 +313,25 @@
             </div>
             <p class="text-secondary mt-2 mb-0">Track client metrics and performance over time</p>
         </div>
+        <!-- Feature 1: Export buttons -->
+        {% if has_data %}
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-download me-2"></i>Export
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="exportDropdown">
+                <li><a class="dropdown-item" href="{% url 'export_csv' %}">
+                    <i class="fas fa-file-csv me-2"></i>Export as CSV
+                </a></li>
+                <li><a class="dropdown-item" href="{% url 'export_excel' %}">
+                    <i class="fas fa-file-excel me-2"></i>Export as Excel
+                </a></li>
+                <li><a class="dropdown-item" href="{% url 'export_pdf' %}">
+                    <i class="fas fa-file-pdf me-2"></i>Export as PDF
+                </a></li>
+            </ul>
+        </div>
+        {% endif %}
     </div>
 
     {% if has_data %}
@@ -216,10 +368,156 @@
                     <div class="metric-value">
                         {{ avg_client_impact|floatformat:2 }}
                     </div>
-                    <div class="metric-label">Avg Customer Experience Score</div>
+                    <div class="metric-label">Avg Risk Exposure Score</div>
                 </div>
             </div>
         </div>
+
+        <!-- Recent Changes Section -->
+        {% if client_trends %}
+        <div class="recent-changes-section">
+            <div class="recent-changes-header d-flex align-items-center justify-content-between" onclick="toggleRecentChanges()">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-chart-line text-primary me-2" style="font-size: 1.5rem;"></i>
+                    <h4 class="mb-0 fw-bold">Recent Changes</h4>
+                    <span class="badge bg-secondary ms-2">{{ client_trends|length }} client{{ client_trends|length|pluralize }} with trend data</span>
+                </div>
+                <i class="fas fa-chevron-down chevron-icon collapsed" id="recentChangesChevron"></i>
+            </div>
+
+            <div class="recent-changes-content collapsed" id="recentChangesContent">
+                <p class="text-muted mb-3">Track how your clients' metrics are trending compared to previous analyses</p>
+
+            <div class="table-responsive">
+                <table class="table table-sm recent-changes-table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left;">Client</th>
+                            <th>Risk Exposure</th>
+                            <th>Resolution Time</th>
+                            <th>Sentiment</th>
+                            <th>Tickets</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in all_clients %}
+                            {% if client in client_trends %}
+                            {% with trends=client_trends|get_item:client %}
+                            <tr>
+                                <td class="client-name-cell">
+                                    <a href="{% url 'client_detail' client_name=client %}" class="text-decoration-none">
+                                        {{ client }}
+                                    </a>
+                                </td>
+
+                                <!-- Experience Impact (Risk Exposure Score) Trend -->
+                                <td class="trend-indicator-cell">
+                                    {% with change=trends.client_impact_change %}
+                                    {% if change > 0.1 %}
+                                        <span class="trend-extreme">⚠️</span>
+                                        <div class="trend-value trend-extreme">+{{ change|floatformat:2 }}</div>
+                                    {% elif change < -0.1 %}
+                                        <span class="trend-extreme">✅</span>
+                                        <div class="trend-value trend-extreme">{{ change|floatformat:2 }}</div>
+                                    {% elif change > 0.03 %}
+                                        <span class="trend-negative">🔴</span>
+                                        <div class="trend-value trend-negative">+{{ change|floatformat:2 }}</div>
+                                    {% elif change < -0.03 %}
+                                        <span class="trend-positive">🟢</span>
+                                        <div class="trend-value trend-positive">{{ change|floatformat:2 }}</div>
+                                    {% else %}
+                                        <span class="trend-minimal">⚪️</span>
+                                        <div class="trend-value trend-minimal">{{ change|floatformat:2 }}</div>
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+
+                                <!-- Resolution Time Trend -->
+                                <td class="trend-indicator-cell">
+                                    {% with change=trends.resolution_time_change %}
+                                    {% if change > 2.0 %}
+                                        <span class="trend-extreme">⚠️</span>
+                                        <div class="trend-value trend-extreme">+{{ change|floatformat:1 }}d</div>
+                                    {% elif change < -2.0 %}
+                                        <span class="trend-extreme">✅</span>
+                                        <div class="trend-value trend-extreme">{{ change|floatformat:1 }}d</div>
+                                    {% elif change > 0.5 %}
+                                        <span class="trend-negative">🔴</span>
+                                        <div class="trend-value trend-negative">+{{ change|floatformat:1 }}d</div>
+                                    {% elif change < -0.5 %}
+                                        <span class="trend-positive">🟢</span>
+                                        <div class="trend-value trend-positive">{{ change|floatformat:1 }}d</div>
+                                    {% else %}
+                                        <span class="trend-minimal">⚪️</span>
+                                        <div class="trend-value trend-minimal">{{ change|floatformat:1 }}d</div>
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+
+                                <!-- Sentiment Trend -->
+                                <td class="trend-indicator-cell">
+                                    {% with change=trends.sentiment_change %}
+                                    {% if change < -0.2 %}
+                                        <span class="trend-extreme">⚠️</span>
+                                        <div class="trend-value trend-extreme">{{ change|floatformat:2 }}</div>
+                                    {% elif change > 0.2 %}
+                                        <span class="trend-extreme">✅</span>
+                                        <div class="trend-value trend-extreme">+{{ change|floatformat:2 }}</div>
+                                    {% elif change < -0.05 %}
+                                        <span class="trend-negative">🔴</span>
+                                        <div class="trend-value trend-negative">{{ change|floatformat:2 }}</div>
+                                    {% elif change > 0.05 %}
+                                        <span class="trend-positive">🟢</span>
+                                        <div class="trend-value trend-positive">+{{ change|floatformat:2 }}</div>
+                                    {% else %}
+                                        <span class="trend-minimal">⚪️</span>
+                                        <div class="trend-value trend-minimal">{{ change|floatformat:2 }}</div>
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+
+                                <!-- Ticket Backlog Trend -->
+                                <td class="trend-indicator-cell">
+                                    {% with change=trends.tickets_change %}
+                                    {% if change > 20 %}
+                                        <span class="trend-extreme">⚠️</span>
+                                        <div class="trend-value trend-extreme">+{{ change|floatformat:0 }}</div>
+                                    {% elif change < -20 %}
+                                        <span class="trend-extreme">✅</span>
+                                        <div class="trend-value trend-extreme">{{ change|floatformat:0 }}</div>
+                                    {% elif change > 5 %}
+                                        <span class="trend-negative">🔴</span>
+                                        <div class="trend-value trend-negative">+{{ change|floatformat:0 }}</div>
+                                    {% elif change < -5 %}
+                                        <span class="trend-positive">🟢</span>
+                                        <div class="trend-value trend-positive">{{ change|floatformat:0 }}</div>
+                                    {% else %}
+                                        <span class="trend-minimal">⚪️</span>
+                                        <div class="trend-value trend-minimal">{{ change|floatformat:0 }}</div>
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                            {% endwith %}
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-3">
+                <small class="text-muted">
+                    <strong>Legend:</strong>
+                    ⚠️ Extreme negative change (>10% or significant threshold) •
+                    ✅ Extreme positive change (>10% or significant threshold) •
+                    🔴 Negative change (3-10% worse) •
+                    🟢 Positive change (3-10% better) •
+                    ⚪️ Minimal change (<3%)
+                </small>
+            </div>
+            </div> <!-- Close recent-changes-content -->
+        </div>
+        {% endif %}
 
         <!-- Filter and Sort Controls -->
         <div class="filter-controls mb-4">
@@ -227,7 +525,10 @@
                 <div class="col-md-6">
                     <h5 class="mb-3">Sort By</h5>
                     <div class="d-flex flex-wrap">
-                        <button class="sort-btn active" data-sort="impact">
+                        <button class="sort-btn active" data-sort="latest">
+                            <i class="fas fa-clock me-1"></i> Latest Updates
+                        </button>
+                        <button class="sort-btn" data-sort="impact">
                             <i class="fas fa-sort-amount-down me-1"></i> Experience Score
                         </button>
                         <button class="sort-btn" data-sort="sentiment">
@@ -276,13 +577,14 @@
         <div class="row g-4 mb-5" id="clientGrid">
             {% for client in all_clients %}
                 {% if client in latest_metrics %}
-                {% with sentiment=latest_metrics|get_item:client|get_item:'sentiment' resolution_time=latest_metrics|get_item:client|get_item:'resolution_time' client_impact=latest_metrics|get_item:client|get_item:'client_impact' tickets=latest_metrics|get_item:client|get_item:'tickets' %}
+                {% with sentiment=latest_metrics|get_item:client|get_item:'sentiment' resolution_time=latest_metrics|get_item:client|get_item:'resolution_time' client_impact=latest_metrics|get_item:client|get_item:'client_impact' tickets=latest_metrics|get_item:client|get_item:'tickets' date=latest_metrics|get_item:client|get_item:'date' %}
                 <div class="col-md-6 col-lg-4 client-card-container"
                      data-client="{{ client }}"
                      data-sentiment="{{ sentiment }}"
                      data-resolution="{{ resolution_time }}"
                      data-impact="{{ client_impact }}"
-                     data-tickets="{{ tickets }}">
+                     data-tickets="{{ tickets }}"
+                     data-date="{{ date }}">
                     <div class="card client-card shadow-sm">
                         <!-- Health indicator bar -->
                         {% if client_impact < 0.2 %}
@@ -323,10 +625,10 @@
                             </div>
 
                             <div class="row g-3">
-                                <!-- Customer Experience Score -->
+                                <!-- Risk Exposure Score -->
                                 <div class="col-6">
                                     <div class="p-2 bg-light rounded text-center">
-                                        <div class="metric-label">Experience Score</div>
+                                        <div class="metric-label">Risk Exposure Score</div>
                                         <div class="metric-value">{{ client_impact|floatformat:2 }}</div>
                                         {% if client in client_trends %}
                                         <div class="small">
@@ -387,43 +689,8 @@
             {% endfor %}
         </div>
 
-        <!-- Overview Charts -->
-        <div class="row mt-5 mb-4">
-            <div class="col-12">
-                <div class="page-header d-flex justify-content-between align-items-center mb-4">
-                    <div>
-                        <div class="d-flex align-items-center">
-                            <div class="me-3" style="width: 5px; height: 25px; background-color: var(--primary);"></div>
-                            <h2 class="fw-bold mb-0">Client Performance Trends</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card shadow-sm h-100">
-                    <div class="card-header py-3">
-                        <h5 class="mb-0">Client Sentiment Trends</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="chart-container">
-                            <canvas id="clientSentimentTrend"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card shadow-sm h-100">
-                    <div class="card-header py-3">
-                        <h5 class="mb-0">Resolution Time Trends</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="chart-container">
-                            <canvas id="resolutionTimeTrend"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+
+
     {% else %}
         <!-- Empty state -->
         <div class="card border-0 shadow-sm">
@@ -444,138 +711,28 @@
 
 {% block extra_js %}
 <script>
+    // Toggle Recent Changes section
+    function toggleRecentChanges() {
+        const content = document.getElementById('recentChangesContent');
+        const chevron = document.getElementById('recentChangesChevron');
+
+        if (content.classList.contains('collapsed')) {
+            content.classList.remove('collapsed');
+            chevron.classList.remove('collapsed');
+        } else {
+            content.classList.add('collapsed');
+            chevron.classList.add('collapsed');
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         {% if has_data %}
         // Initialize sorting and filtering
         initClientGrid();
 
-        // Chart configuration
-        const chartOptions = {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'top',
-                },
-                tooltip: {
-                    mode: 'index',
-                    intersect: false
-                }
-            }
-        };
 
-        // Get client data from context
-        const clientsData = {{ clients_data_json|safe }};
-        const timelineDates = {{ timeline_dates|safe }};
 
-        // Prepare data for sentiment trend chart
-        const sentimentChartData = {
-            labels: timelineDates,
-            datasets: []
-        };
 
-        // Prepare data for resolution time trend chart
-        const resolutionChartData = {
-            labels: timelineDates,
-            datasets: []
-        };
-
-        // Define chart colors for consistency
-        const chartColors = [
-            '#e31937', // Primary red
-            '#333333', // Dark gray
-            '#20c997', // Teal
-            '#ffc107', // Warning yellow
-            '#fd7e14', // Orange
-            '#6610f2', // Purple
-            '#6f42c1', // Indigo
-            '#28a745', // Success green
-            '#17a2b8', // Info blue
-            '#dc3545', // Danger red
-        ];
-
-        // Process data for each client
-        const clientNames = Object.keys(clientsData);
-        clientNames.forEach((client, index) => {
-            const colorIndex = index % chartColors.length;
-            const clientColor = chartColors[colorIndex];
-
-            // Create dataset for sentiment chart
-            const sentimentDataset = {
-                label: client,
-                data: [],
-                borderColor: clientColor,
-                backgroundColor: clientColor + '33', // Add transparency
-                tension: 0.3
-            };
-
-            // Create dataset for resolution time chart
-            const resolutionDataset = {
-                label: client,
-                data: [],
-                borderColor: clientColor,
-                backgroundColor: clientColor + '33', // Add transparency
-                tension: 0.3
-            };
-
-            // Map client data to timeline
-            timelineDates.forEach(date => {
-                // Find data point for this date
-                const dataPoint = clientsData[client].find(d => d.date === date);
-
-                if (dataPoint) {
-                    sentimentDataset.data.push(dataPoint.sentiment);
-                    resolutionDataset.data.push(dataPoint.resolution_time);
-                } else {
-                    // No data for this date
-                    sentimentDataset.data.push(null);
-                    resolutionDataset.data.push(null);
-                }
-            });
-
-            // Only add datasets for clients with data
-            if (sentimentDataset.data.some(d => d !== null)) {
-                sentimentChartData.datasets.push(sentimentDataset);
-                resolutionChartData.datasets.push(resolutionDataset);
-            }
-        });
-
-        // Create sentiment trend chart
-        const sentimentCtx = document.getElementById('clientSentimentTrend').getContext('2d');
-        new Chart(sentimentCtx, {
-            type: 'line',
-            data: sentimentChartData,
-            options: {
-                ...chartOptions,
-                scales: {
-                    y: {
-                        title: {
-                            display: true,
-                            text: 'Sentiment Score'
-                        }
-                    }
-                }
-            }
-        });
-
-        // Create resolution time trend chart
-        const resolutionCtx = document.getElementById('resolutionTimeTrend').getContext('2d');
-        new Chart(resolutionCtx, {
-            type: 'line',
-            data: resolutionChartData,
-            options: {
-                ...chartOptions,
-                scales: {
-                    y: {
-                        title: {
-                            display: true,
-                            text: 'Resolution Time (Days)'
-                        },
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
 
         // Initialize client grid sorting and filtering
         function initClientGrid() {
@@ -593,6 +750,11 @@
                         const nameA = a.getAttribute('data-client').toLowerCase();
                         const nameB = b.getAttribute('data-client').toLowerCase();
                         return nameA.localeCompare(nameB);
+                    } else if (sortBy === 'latest') {
+                        // Sort by date (newest first)
+                        const dateA = a.getAttribute('data-date') || '1900-01-01';
+                        const dateB = b.getAttribute('data-date') || '1900-01-01';
+                        return dateB.localeCompare(dateA); // Descending (newest first)
                     } else {
                         const valueA = parseFloat(a.getAttribute(`data-${sortBy}`));
                         const valueB = parseFloat(b.getAttribute(`data-${sortBy}`));
@@ -674,8 +836,8 @@
             sentimentFilter.addEventListener('change', filterClients);
             ticketFilter.addEventListener('change', filterClients);
 
-            // Initial sort by impact (default)
-            sortClients('impact');
+            // Initial sort by latest (default)
+            sortClients('latest');
         }
         {% endif %}
     });

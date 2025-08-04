@@ -270,7 +270,7 @@
             <div class="col-md-6">
                 <div class="card shadow-sm h-100">
                     <div class="card-header bg-white py-3">
-                        <h5 class="mb-0">Customer Experience Score Trend</h5>
+                        <h5 class="mb-0">Risk Exposure Score Trend</h5>
                     </div>
                     <div class="card-body">
                         <div class="chart-container">
@@ -288,6 +288,35 @@
                         <div class="chart-container">
                             <canvas id="ticketTypesChart"></canvas>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature 2: Notes Section (moved above Analysis Timeline) -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-sticky-note text-warning me-2"></i>Client Notes
+                </h5>
+                <button class="btn btn-sm btn-outline-secondary" onclick="toggleNotesSection()">
+                    <i class="fas fa-chevron-down" id="notesChevron"></i>
+                </button>
+            </div>
+            <div class="card-body" id="notesSection" style="display: none;">
+                <div class="mb-3">
+                    <textarea class="form-control" id="clientNoteText" rows="4"
+                              placeholder="Add notes about this client's issues, situations, or important information..."></textarea>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted" id="noteLastUpdated"></small>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary me-2" onclick="clearNote()">
+                            <i class="fas fa-trash me-1"></i>Clear
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="saveNote()">
+                            <i class="fas fa-save me-1"></i>Save Note
+                        </button>
                     </div>
                 </div>
             </div>
@@ -350,6 +379,8 @@
                 </div>
             </div>
         </div>
+
+
     {% else %}
         <!-- Empty state -->
         <div class="card border-0 shadow-sm">
@@ -519,6 +550,107 @@
             }
         });
         {% endif %}
+
+        // Feature 2: Notes functionality
+        loadClientNote();
     });
+
+    // Notes section toggle
+    function toggleNotesSection() {
+        const notesSection = document.getElementById('notesSection');
+        const chevron = document.getElementById('notesChevron');
+
+        if (notesSection.style.display === 'none') {
+            notesSection.style.display = 'block';
+            chevron.classList.remove('fa-chevron-down');
+            chevron.classList.add('fa-chevron-up');
+        } else {
+            notesSection.style.display = 'none';
+            chevron.classList.remove('fa-chevron-up');
+            chevron.classList.add('fa-chevron-down');
+        }
+    }
+
+    // Load existing note for this client
+    function loadClientNote() {
+        const clientName = '{{ client_name|escapejs }}';
+
+        fetch(`/client-note/${encodeURIComponent(clientName)}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('clientNoteText').value = data.note_text || '';
+                    if (data.updated_at) {
+                        document.getElementById('noteLastUpdated').textContent = `Last updated: ${data.updated_at}`;
+                    } else {
+                        document.getElementById('noteLastUpdated').textContent = '';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error loading note:', error);
+            });
+    }
+
+    // Save note
+    function saveNote() {
+        const clientName = '{{ client_name|escapejs }}';
+        const noteText = document.getElementById('clientNoteText').value;
+
+        const formData = new FormData();
+        formData.append('note_text', noteText);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        fetch(`/client-note/${encodeURIComponent(clientName)}/save/`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (data.updated_at) {
+                    document.getElementById('noteLastUpdated').textContent = `Last updated: ${data.updated_at}`;
+                }
+                // Show success message
+                showMessage('Note saved successfully!', 'success');
+            } else {
+                showMessage('Error saving note: ' + (data.error || 'Unknown error'), 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error saving note:', error);
+            showMessage('Error saving note. Please try again.', 'error');
+        });
+    }
+
+    // Clear note
+    function clearNote() {
+        if (confirm('Are you sure you want to clear this note?')) {
+            document.getElementById('clientNoteText').value = '';
+            saveNote(); // This will delete the note since it's empty
+        }
+    }
+
+    // Show message helper
+    function showMessage(message, type) {
+        // Create a temporary alert
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+
+        // Insert at the top of the page
+        const container = document.querySelector('.container-fluid');
+        container.insertBefore(alertDiv, container.firstChild);
+
+        // Auto-dismiss after 3 seconds
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 3000);
+    }
 </script>
 {% endblock %}

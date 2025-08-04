@@ -1,0 +1,73 @@
+@startuml JIRA Ticket Analyzer - Use Case Diagram
+
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Stakeholder" as user
+
+package "Authentication" {
+  usecase "Login" as login
+  usecase "Create Account" as register
+}
+
+package "Data Management" {
+  usecase "Upload JIRA Data" as uploadJira
+  usecase "Process JIRA File" as processJira
+  usecase "Upload Survey Data" as uploadSurvey
+  usecase "Process Survey File" as processSurvey
+  usecase "Delete File" as deleteFile
+  usecase "Download Cleaned Data" as downloadData
+  usecase "Regenerate Analysis" as regenerateAnalysis
+}
+
+package "Analysis & Insights" {
+  usecase "View Dashboard" as viewDashboard
+  usecase "View Analysis Results" as viewAnalysis
+  usecase "Debug Analysis" as debugAnalysis
+  usecase "View Client Overview" as viewClientOverview
+  usecase "View Team Overview" as viewTeamOverview
+}
+
+package "AI Assistant" {
+  usecase "Chat with AI Agent" as chatAI
+  usecase "Get Data Insights" as getInsights
+  usecase "Generate Recommendations" as generateRecommendations
+  usecase "Draft Professional Emails" as draftEmails
+}
+
+package "RAG System" {
+  usecase "Index User Data" as indexData
+  usecase "Retrieve Relevant Context" as retrieveContext
+  usecase "Debug RAG Retrieval" as debugRAG
+}
+
+' Relationships
+user --> login
+user --> register
+user --> uploadJira
+user --> uploadSurvey
+user --> viewDashboard
+user --> viewAnalysis
+user --> viewClientOverview
+user --> viewTeamOverview
+user --> chatAI
+user --> deleteFile
+user --> downloadData
+user --> regenerateAnalysis
+user --> debugAnalysis
+
+' Include relationships
+uploadJira ..> processJira : <<include>>
+uploadSurvey ..> processSurvey : <<include>>
+chatAI ..> getInsights : <<include>>
+chatAI ..> retrieveContext : <<include>>
+
+' Extend relationships
+viewAnalysis ..> debugAnalysis : <<extend>>
+getInsights ..> generateRecommendations : <<extend>>
+getInsights ..> draftEmails : <<extend>>
+processJira ..> indexData : <<include>>
+processSurvey ..> indexData : <<include>>
+retrieveContext ..> debugRAG : <<extend>>
+
+@enduml

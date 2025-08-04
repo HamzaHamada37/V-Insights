@@ -111,9 +111,9 @@ def split(value, delimiter):
     return value.split(delimiter)
 
 @register.filter
-def get_experience_score(metrics_dict):
+def get_risk_exposure_score(metrics_dict):
     """
-    Get the Customer Experience Score from a metrics dictionary.
+    Get the Risk Exposure Score from a metrics dictionary.
     Tries different field names to handle different data formats.
     """
     if metrics_dict is None:

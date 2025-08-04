@@ -1,0 +1,35 @@
+@startuml Sprint 3 - Team Overview Use Case Diagram
+
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "User" as user
+
+package "Team Overview Dashboard" {
+  usecase "Upload Survey Data" as uploadSurvey
+  usecase "View KPI Summary" as viewKPIs
+  usecase "View Team Charts" as viewCharts
+  usecase "View Individual Feedback" as viewFeedback
+  usecase "Export Team Reports" as exportReports
+  usecase "Filter Survey Responses" as filterResponses
+}
+
+' Main relationships
+user --> uploadSurvey
+user --> viewKPIs
+user --> viewCharts
+user --> viewFeedback
+user --> exportReports
+user --> filterResponses
+
+' Include relationships
+viewKPIs ..> viewCharts : <<include>>
+viewFeedback ..> filterResponses : <<include>>
+exportReports ..> viewKPIs : <<include>>
+
+' Notes for key features
+note top of viewKPIs : Psychological Safety\nWork Environment\nClient Service\nTeam Collaboration
+note top of viewCharts : Radar Chart\nRole Distribution\nSatisfaction Levels
+note top of exportReports : PDF, Excel, CSV
+
+@enduml

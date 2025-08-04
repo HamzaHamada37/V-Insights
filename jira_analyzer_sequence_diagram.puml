@@ -1,0 +1,84 @@
+@startuml JIRA Analyzer - AI Agent Sequence Diagram
+
+actor User
+participant "Frontend\n(ai_agent.html)" as Frontend
+participant "API\n(/api/chat/message/)" as API
+participant "ChatbotService" as ChatService
+participant "RAGQueryProcessor" as RAGProcessor
+participant "RAGService" as RAGService
+participant "DataAnalysisService" as DataService
+participant "OllamaLLM" as LLM
+participant "FallbackAIService" as Fallback
+
+== User Sends Message ==
+User -> Frontend: Enter message
+activate Frontend
+Frontend -> API: POST /api/chat/message/\n{message, session_id}
+activate API
+
+API -> ChatService: process_message(message, session_id)
+activate ChatService
+
+ChatService -> ChatService: get_or_create_session(session_id)
+ChatService -> ChatService: save_message(session, 'human', message)
+ChatService -> ChatService: get_conversation_history(session)
+
+== RAG Context Retrieval ==
+ChatService -> RAGProcessor: process_query(message, history)
+activate RAGProcessor
+
+RAGProcessor -> RAGProcessor: _classify_query(query)
+RAGProcessor -> RAGProcessor: _get_enhanced_search_filters(query_type, query)
+RAGProcessor -> RAGService: search_documents(query, n_results, filter_metadata)
+activate RAGService
+RAGService --> RAGProcessor: relevant_documents
+deactivate RAGService
+
+alt Low Confidence Results
+    RAGProcessor -> RAGProcessor: _search_with_hybrid_fallback(query, n_results, filter_metadata)
+    RAGProcessor -> RAGService: search_documents(query, n_results, filter_metadata)
+    activate RAGService
+    RAGService --> RAGProcessor: semantic_results
+    deactivate RAGService
+end
+
+RAGProcessor --> ChatService: rag_result {context, sources, confidence, query_type}
+deactivate RAGProcessor
+
+== Response Generation ==
+alt LLM Available
+    ChatService -> ChatService: _build_context_prompt(message, history)
+    ChatService -> LLM: invoke(prompt)
+    activate LLM
+    LLM --> ChatService: ai_response
+    deactivate LLM
+else LLM Not Available
+    ChatService -> DataService: get_client_overview()
+    activate DataService
+    DataService --> ChatService: overview
+    deactivate DataService
+    
+    ChatService -> DataService: get_performance_metrics()
+    activate DataService
+    DataService --> ChatService: performance
+    deactivate DataService
+    
+    ChatService -> Fallback: generate_response(message, history)
+    activate Fallback
+    Fallback -> Fallback: _get_recommendations_response(performance)
+    Fallback --> ChatService: ai_response
+    deactivate Fallback
+end
+
+ChatService -> ChatService: save_message(session, 'ai', ai_response, rag_metadata)
+ChatService --> API: {success, response, session_id, conversation_history, ai_mode, rag_metadata}
+deactivate ChatService
+
+API --> Frontend: JSON Response
+deactivate API
+
+Frontend -> Frontend: addMessageToChat(response, false, rag_metadata)
+Frontend --> User: Display AI response
+deactivate Frontend
+
+@enduml

@@ -176,6 +176,110 @@
         </div>
     </div>
 
+    <!-- Advanced Features Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="fw-bold mb-3">Advanced Features</h2>
+            <div class="section-divider"></div>
+            <p class="text-secondary mb-4">
+                Explore our advanced analytics and AI-powered features designed to provide deeper insights
+                into your team performance and enhance your workflow with intelligent assistance.
+            </p>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card overview-card h-100">
+                <div class="card-header bg-white py-3">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-friends text-danger me-2"></i>Team Overview Analytics
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-3">
+                        Comprehensive team performance analysis through survey data and KPI tracking.
+                    </p>
+
+                    <h6 class="fw-bold mb-2">Key Features:</h6>
+                    <ul class="list-unstyled mb-3">
+                        <li class="mb-2">
+                            <i class="fas fa-chart-radar text-danger me-2"></i>
+                            <strong>KPI Dashboard:</strong> Track psychological safety, work environment, client service, and team collaboration metrics
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-file-excel text-danger me-2"></i>
+                            <strong>Excel Integration:</strong> Upload survey data (.xlsx/.xls) with automatic validation and processing
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-comments text-danger me-2"></i>
+                            <strong>Feedback Analysis:</strong> Individual response review with filtering, search, and theme extraction
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-file-pdf text-danger me-2"></i>
+                            <strong>PDF Reports:</strong> Generate comprehensive team performance reports with strategic recommendations
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-chart-pie text-danger me-2"></i>
+                            <strong>Interactive Charts:</strong> Visualize data with Chart.js including radar, bar, and pie charts
+                        </li>
+                    </ul>
+
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'team_overview' %}" class="btn btn-danger btn-sm">
+                            <i class="fas fa-arrow-right me-1"></i>Explore Team Analytics
+                        </a>
+                        <span class="badge bg-success">Survey Data Required</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card overview-card h-100">
+                <div class="card-header bg-white py-3">
+                    <h4 class="mb-0">
+                        <i class="fas fa-robot text-danger me-2"></i>AI Agent Assistant
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-3">
+                        Intelligent AI-powered assistant for data analysis, insights generation, and workflow automation.
+                    </p>
+
+                    <h6 class="fw-bold mb-2">Key Features:</h6>
+                    <ul class="list-unstyled mb-3">
+                        <li class="mb-2">
+                            <i class="fas fa-brain text-danger me-2"></i>
+                            <strong>Smart Analysis:</strong> AI-powered insights from your JIRA and survey data using advanced NLP
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-comments-alt text-danger me-2"></i>
+                            <strong>Interactive Chat:</strong> Natural language queries about your data with contextual responses
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-lightbulb text-danger me-2"></i>
+                            <strong>Recommendations:</strong> Automated suggestions for improving team performance and client satisfaction
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-search text-danger me-2"></i>
+                            <strong>Data Exploration:</strong> Ask questions about trends, patterns, and specific metrics in plain English
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-cogs text-danger me-2"></i>
+                            <strong>Workflow Automation:</strong> Streamline repetitive analysis tasks with intelligent automation
+                        </li>
+                    </ul>
+
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'ai_agent' %}" class="btn btn-danger btn-sm">
+                            <i class="fas fa-arrow-right me-1"></i>Try AI Assistant
+                        </a>
+                        <span class="badge bg-info">Powered by Llama 3</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Client Metrics Section -->
     <div class="row mb-5">
         <div class="col-12">
@@ -190,22 +294,22 @@
         <div class="col-lg-6 mb-4">
             <div class="card h-100">
                 <div class="card-header bg-white py-3">
-                    <h4 class="mb-0">Customer Experience Score Formula</h4>
+                    <h4 class="mb-0">Risk Exposure Score Formula</h4>
                 </div>
                 <div class="card-body">
                     <div class="formula-box">
-                        <p class="fw-bold mb-3">Customer Experience Score = </p>
+                        <p class="fw-bold mb-3">Risk Exposure Score = </p>
                         <div class="formula-component">
-                            <span class="text-danger fw-bold">35%</span> × Sentiment +
+                            <span class="text-danger fw-bold">50%</span> × Sentiment +
                         </div>
                         <div class="formula-component">
                             <span class="text-danger fw-bold">15%</span> × Priority Impact +
                         </div>
                         <div class="formula-component">
-                            <span class="text-danger fw-bold">25%</span> × Ticket Impact +
+                            <span class="text-danger fw-bold">20%</span> × Ticket Impact +
                         </div>
                         <div class="formula-component">
-                            <span class="text-danger fw-bold">25%</span> × Issue Type Impact
+                            <span class="text-danger fw-bold">15%</span> × Issue Type Impact
                         </div>
                     </div>
 
@@ -335,8 +439,19 @@
                 <div class="card-body">
                     <i class="fas fa-user-friends feature-icon"></i>
                     <h5>Team Overview</h5>
-                    <p class="text-secondary">View team performance metrics</p>
+                    <p class="text-secondary">Analyze team survey data and KPIs</p>
                     <a href="{% url 'team_overview' %}" class="btn btn-sm btn-outline-danger">Go</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card overview-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-robot feature-icon"></i>
+                    <h5>AI Agent</h5>
+                    <p class="text-secondary">Chat with AI for data insights</p>
+                    <a href="{% url 'ai_agent' %}" class="btn btn-sm btn-outline-danger">Go</a>
                 </div>
             </div>
         </div>

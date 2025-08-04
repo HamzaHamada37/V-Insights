@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <title>{% block title %}Vermeg Insights{% endblock %}</title>
     <!-- Ensure the title is correctly set -->
     <!-- Favicon -->
@@ -247,14 +248,10 @@
                             Home
                         </a>
                     </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="dataDropdown" role="button" data-bs-toggle="dropdown">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/dashboard/' %}active{% endif %}" href="{% url 'dashboard' %}">
                             Analysis
                         </a>
-                        <ul class="dropdown-menu" aria-labelledby="dataDropdown">
-                            <li><a class="dropdown-item" href="{% url 'dashboard' %}">Dashboard</a></li>
-                            <li><a class="dropdown-item" href="{% url 'upload_file' %}">Upload Files</a></li>
-                        </ul>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if '/client-overview/' in request.path %}active{% endif %}" href="{% url 'client_overview' %}">
@@ -266,7 +263,11 @@
                             Team Overview
                         </a>
                     </li>
-
+                    <li class="nav-item">
+                        <a class="nav-link {% if '/ai-agent/' in request.path %}active{% endif %}" href="{% url 'ai_agent' %}">
+                            AI Agent
+                        </a>
+                    </li>
                     {% endif %}
                 </ul>
                 <ul class="navbar-nav">
@@ -331,6 +332,7 @@
 
         <!-- Main Content -->
         <div class="container mt-4">
+            {% csrf_token %}
             {% block content %}{% endblock %}
         </div>
     </div>

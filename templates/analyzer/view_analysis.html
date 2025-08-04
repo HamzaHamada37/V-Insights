@@ -34,10 +34,14 @@
             <div class="col-md-6">
                 <p><strong>Filename:</strong> {{ analysis.jira_file.file.name|truncatechars:40 }}</p>
                 <p><strong>Uploaded:</strong> {{ analysis.jira_file.uploaded_at|date:"F j, Y, g:i a" }}</p>
+                {% if analysis.jira_file.analysis_date %}
+                <p><strong>Analysis Date:</strong> <span class="text-primary">{{ analysis.jira_file.analysis_date|date:"F j, Y" }}</span></p>
+                {% endif %}
             </div>
             <div class="col-md-6">
                 <p><strong>File Type:</strong> {{ analysis.jira_file.get_file_type_display }}</p>
                 <p><strong>Total Issues:</strong> {{ analysis.issue_count }}</p>
+                <p><strong>Analysis Created:</strong> {{ analysis.created_at|date:"F j, Y, g:i a" }}</p>
             </div>
         </div>
     </div>
@@ -146,7 +150,7 @@
             <div class="col-md-6">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-white py-3">
-                        <h5 class="mb-0">Customer Experience Score Overview</h5>
+                        <h5 class="mb-0">Risk Exposure Score Overview</h5>
                     </div>
                     <div class="card-body">
                         <canvas id="clientImpactChart" height="250"></canvas>
@@ -180,14 +184,14 @@
                 </div>
             </div>
 
-            <!-- Priority Impact Chart -->
+            <!-- Ticket Types Chart -->
             <div class="col-md-6">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-white py-3">
-                        <h5 class="mb-0">Priority & Issue Type Impact</h5>
+                        <h5 class="mb-0">Ticket Types</h5>
                     </div>
                     <div class="card-body">
-                        <canvas id="impactComparisonChart" height="250"></canvas>
+                        <canvas id="ticketTypeChart" height="250"></canvas>
                     </div>
                 </div>
             </div>
@@ -213,7 +217,7 @@
                                     <th>Issue Type Impact</th>
                                     <th>Tickets</th>
                                     <th>Avg Resolution Time (Days)</th>
-                                    <th>Customer Experience Score</th>
+                                    <th>Risk Exposure</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -268,18 +272,6 @@
 </div>
 
 <div class="row">
-    <!-- Ticket Types Chart -->
-    <div class="col-md-6 mb-4">
-        <div class="card shadow h-100">
-            <div class="card-header">
-                <h5 class="mb-0">Ticket Types</h5>
-            </div>
-            <div class="card-body">
-                <canvas id="ticketTypeChart"></canvas>
-            </div>
-        </div>
-    </div>
-
     <!-- Priority Distribution Chart -->
     <div class="col-md-6 mb-4">
         <div class="card shadow h-100">
@@ -291,9 +283,7 @@
             </div>
         </div>
     </div>
-</div>
 
-<div class="row">
     <!-- Status Distribution Chart -->
     <div class="col-md-6 mb-4">
         <div class="card shadow h-100">
@@ -305,18 +295,6 @@
             </div>
         </div>
     </div>
-
-    <!-- Common Themes Chart -->
-    <div class="col-md-6 mb-4">
-        <div class="card shadow h-100">
-            <div class="card-header">
-                <h5 class="mb-0">Enhanced Themes Analysis</h5>
-            </div>
-            <div class="card-body">
-                <canvas id="themesChart"></canvas>
-            </div>
-        </div>
-    </div>
 </div>
 {% endblock %}
 
@@ -324,6 +302,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        // Prevent automatic scrolling by saving and restoring scroll position
+        const scrollPosition = window.scrollY;
         const chartColors = [
             '#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b',
             '#5a5c69', '#858796', '#6610f2', '#6f42c1', '#fd7e14'
@@ -394,55 +374,11 @@
             }
         );
 
-        // Enhanced Themes Chart with improved visualization
-        const themesData = {{ analysis.common_themes|safe }};
-        new Chart(
-            document.getElementById('themesChart'),
-            {
-                type: 'radar',
-                data: {
-                    labels: Object.keys(themesData),
-                    datasets: [{
-                        label: 'Theme Relevance',
-                        data: Object.values(themesData),
-                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
-                        borderColor: 'rgba(54, 162, 235, 1)',
-                        pointBackgroundColor: 'rgba(54, 162, 235, 1)',
-                        borderWidth: 2,
-                        pointRadius: 4
-                    }]
-                },
-                options: {
-                    ...chartOptions,
-                    scales: {
-                        r: {
-                            beginAtZero: true,
-                            ticks: {
-                                display: false
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            position: 'bottom'
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const label = context.label || '';
-                                    const value = context.raw || 0;
-                                    return `${label}: ${value}% relevance`;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        );
+
 
         // Client Metrics Charts (only if client metrics exist)
         {% if analysis.client_metrics %}
-            // Customer Experience Score Chart
+            // Risk Exposure Score Chart
             const clientLabels = Object.keys({{ analysis.client_metrics|safe }});
             const clientImpactData = [];
 
@@ -465,7 +401,7 @@
                     data: {
                         labels: clientImpactData.map(item => item.creator),
                         datasets: [{
-                            label: 'Customer Experience Score',
+                            label: 'Risk Exposure Score',
                             data: clientImpactData.map(item => item.impact * 100), // Convert to percentage
                             backgroundColor: '#e74a3b',
                             borderWidth: 1
@@ -581,58 +517,16 @@
                 }
             );
 
-            // Priority & Issue Type Impact Comparison Chart
-            const priorityImpactData = [];
-            const issueTypeImpactData = [];
 
-            {% for creator, metrics in analysis.client_metrics.items %}
-                priorityImpactData.push({{ metrics.Priority_Impact|floatformat:2 }});
-                issueTypeImpactData.push({{ metrics.Issue_Type_Impact|floatformat:2 }});
-            {% endfor %}
-
-            new Chart(
-                document.getElementById('impactComparisonChart'),
-                {
-                    type: 'radar',
-                    data: {
-                        labels: clientImpactData.map(item => item.creator),
-                        datasets: [
-                            {
-                                label: 'Priority Impact',
-                                data: priorityImpactData,
-                                backgroundColor: 'rgba(78, 115, 223, 0.2)',
-                                borderColor: '#4e73df',
-                                pointBackgroundColor: '#4e73df',
-                                pointBorderColor: '#fff',
-                                pointHoverBackgroundColor: '#fff',
-                                pointHoverBorderColor: '#4e73df',
-                                borderWidth: 2
-                            },
-                            {
-                                label: 'Issue Type Impact',
-                                data: issueTypeImpactData,
-                                backgroundColor: 'rgba(231, 74, 59, 0.2)',
-                                borderColor: '#e74a3b',
-                                pointBackgroundColor: '#e74a3b',
-                                pointBorderColor: '#fff',
-                                pointHoverBackgroundColor: '#fff',
-                                pointHoverBorderColor: '#e74a3b',
-                                borderWidth: 2
-                            }
-                        ]
-                    },
-                    options: {
-                        ...chartOptions,
-                        scales: {
-                            r: {
-                                beginAtZero: true,
-                                max: 1
-                            }
-                        }
-                    }
-                }
-            );
         {% endif %}
+
+        // Restore scroll position after all charts are initialized
+        setTimeout(() => {
+            window.scrollTo({
+                top: scrollPosition,
+                behavior: 'auto'
+            });
+        }, 100);
     });
 </script>
 {% endblock %}

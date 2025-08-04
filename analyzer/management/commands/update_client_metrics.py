@@ -3,7 +3,7 @@ from analyzer.models import AnalysisResult
 import json
 
 class Command(BaseCommand):
-    help = 'Updates client metrics to ensure Customer_Experience_Score is properly set'
+    help = 'Updates client metrics to ensure Risk_Exposure_Score is properly set'
 
     def handle(self, *args, **options):
         # Get all analysis results
